@@ -410,7 +410,6 @@ class SignedAssetUrlController extends Controller
         # manipulations and ExtRewrite-based variants (eg asset_icons'
         # "renderedpreview_ExtRewriteWyJwZGYiLCJwbmciXQ_FillWzMyMCwyNDBd")
         # — so match everything up to the first dot, not a strict charset.
-        // $originalName = preg_replace('/__[A-Za-z0-9+\/=]+\./', '.', $variantFilename);  // old: broke on '_' in variant → 404
         $originalName = preg_replace('/__[^.]+\./', '.', $variantFilename);
 
         # Filter by both hash and name to avoid returning wrong record when duplicates exist

@@ -100,7 +100,6 @@ class SignedUrlUnknownPolicyTest extends SapphireTest
         $file->AutoURL(120);
         $file->AutoURL();
 
-        // $this->assertSame([], $this->warnings());
         # 'ms' is session-bound, and the suite runs on the CLI without a session, so the
         # unbindable-URL warning (#6, once per request) is logged here by design. The old
         # assertion only passed while an earlier test in the run had already used up that

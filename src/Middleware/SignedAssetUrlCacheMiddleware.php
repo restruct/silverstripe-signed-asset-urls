@@ -113,7 +113,6 @@ class SignedAssetUrlCacheMiddleware implements HTTPMiddleware
             }
         } else {
             // No existing Cache-Control, set a sensible default
-            // $response->addHeader('Cache-Control', "private, max-age={$maxAge}");
             # Without HTTPCacheControlMiddleware in Director's stack nobody else writes the header,
             # so the 1.2.1 default stays: there is no core state to respect.
             if (!$this->coreCacheControlInStack()) {
@@ -135,9 +134,6 @@ class SignedAssetUrlCacheMiddleware implements HTTPMiddleware
                 # Not forced, as the header used to say "private" without forcing anything: a
                 # forced publicCache() or enableCache() keeps its state, with the max-age capped.
                 $cacheControl->privateCache();
-                // if ($existingMaxAge === false || $existingMaxAge === null || (int) $existingMaxAge > $maxAge) {
-                //     $cacheControl->setMaxAge($maxAge);
-                // }
                 # The cap is the shortest of the signed URL's lifetime and the max-age of the state
                 # the page was in. Compare it with the max-age of the state it is in NOW: a max-age
                 # set on one state only (setStateDirective()) does not follow the switch to private.

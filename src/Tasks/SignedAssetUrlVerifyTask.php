@@ -43,9 +43,6 @@ class SignedAssetUrlVerifyTask extends BuildTask
     // $description a typed static, so either redeclaration is a fatal "must be compatible" error
     // there, on class load - and the class manifest loads every class on a flush.
     // The title is now assigned in the constructor, the description served by getDescription().
-//    protected $title = 'Verify Signed Asset URLs Configuration';
-//
-//    protected $description = 'Tests signed URL generation and validation to verify correct installation and configuration.';
 
     /**
      * Shared by both majors' getDescription() (see the entry-point trait).
@@ -223,7 +220,6 @@ class SignedAssetUrlVerifyTask extends BuildTask
      */
     protected function output(string $message, bool $newline = true): void
     {
-        // echo $message;
         # Issue #3: messages are plain text. Echoed raw into a browser, the Apache hint's
         # "<IfModule mod_xsendfile.c>" lines were parsed as tags and disappeared from the page.
         echo Director::is_cli() ? $message : Convert::raw2xml($message);
