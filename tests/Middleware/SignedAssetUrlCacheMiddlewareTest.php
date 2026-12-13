@@ -104,6 +104,12 @@ class SignedAssetUrlCacheMiddlewareTest extends SapphireTest
             $director->getMiddlewares(),
             fn ($middleware) => !$middleware instanceof HTTPCacheControlMiddleware
         ));
+        # Core's live default state (enabled, no forcing). The test environment is "dev", whose
+        # default state is disabled; since #12 the fallback respects a disabled state (see
+        # testKeepsNoStoreOfAPageThatDisabledCachingWhenCoreIsNotInTheStack).
+        Config::modify()->set(HTTPCacheControlMiddleware::class, 'defaultState', HTTPCacheControlMiddleware::STATE_ENABLED);
+        Config::modify()->set(HTTPCacheControlMiddleware::class, 'defaultForcingLevel', 0);
+        HTTPCacheControlMiddleware::reset();
 
         $resp = $this->runMw(function () {
             $this->svc()->generateSignedURL('a/b.png', 60);
