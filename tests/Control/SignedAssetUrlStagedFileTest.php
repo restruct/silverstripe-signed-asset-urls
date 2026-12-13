@@ -291,6 +291,33 @@ class SignedAssetUrlStagedFileTest extends FunctionalTest
     }
 
     /**
+     * Issue #12: the draft retry is gated by canBypassSigning(), not by the draft permissions
+     * themselves. A project can set bypass_permissions narrower than Versioned.non_live_permissions
+     * (here ADMIN only). A member who may view draft content (VIEW_DRAFT_CONTENT) but does not
+     * bypass signing is then an ordinary signature holder: the live lookup misses the draft-only
+     * file, and that is the answer. Without the guard the retry finds the draft file, canView()
+     * agrees (draft viewer, LoggedInUsers), and it is refused (403) or, with the published-status
+     * check off, served - both of which tell a signature holder that the draft file exists.
+     */
+    public function testDraftFileIsNotFoundForADraftViewerWhoDoesNotBypassSigning(): void
+    {
+        Config::modify()->set(AssetUrlSigningService::class, 'bypass_permissions', ['ADMIN']);
+        [, $plain, $masked] = $this->draftFileWithViewRule('staged/narrow-bypass.pdf', 'LoggedInUsers');
+
+        $this->logInWithPermission('VIEW_DRAFT_CONTENT');
+        /** @var AssetUrlSigningService $service */
+        $service = Injector::inst()->get(AssetUrlSigningService::class);
+        $this->assertFalse($service->canBypassSigning(), 'precondition: this member does not bypass signing');
+
+        $this->assertSame(404, $this->get($plain)->getStatusCode(), 'plain path, published check on');
+        $this->assertSame(404, $this->get($masked)->getStatusCode(), 'masked path, published check on');
+
+        Config::modify()->set(AssetUrlSigningService::class, 'check_published_status', false);
+        $this->assertSame(404, $this->get($plain)->getStatusCode(), 'plain path, published check off');
+        $this->assertSame(404, $this->get($masked)->getStatusCode(), 'masked path, published check off');
+    }
+
+    /**
      * Issue #7 for a resized image (a variant path, "{hash}/{name}__{variant}.png"), plain and
      * masked: a CMS user previewing the draft gets it, an anonymous holder of the URL does not.
      */

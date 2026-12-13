@@ -116,6 +116,32 @@ class SignedAssetUrlCacheMiddlewareTest extends SapphireTest
     }
 
     /**
+     * Issue #12: without HTTPCacheControlMiddleware in Director's stack, the 1.2.1 fallback above
+     * still applies, but a page that called disableCache() asked for no-store. The core singleton
+     * holds that state even when core's middleware never writes it; making the page cacheable for
+     * the signed URL's lifetime contradicted it.
+     */
+    public function testKeepsNoStoreOfAPageThatDisabledCachingWhenCoreIsNotInTheStack(): void
+    {
+        $director = Injector::inst()->get(Director::class);
+        $director->setMiddlewares(array_filter(
+            $director->getMiddlewares(),
+            fn ($middleware) => !$middleware instanceof HTTPCacheControlMiddleware
+        ));
+        HTTPCacheControlMiddleware::reset();
+
+        $resp = $this->runMw(function () {
+            $this->svc()->generateSignedURL('a/b.png', 60);
+            HTTPCacheControlMiddleware::singleton()->disableCache(true);
+            return HTTPResponse::create('body');
+        });
+
+        $this->assertStringContainsString('no-store', (string) $resp->getHeader('Cache-Control'), 'a page that asked for no-store keeps it');
+        $this->assertNull($this->maxAge($resp), 'and is not made cacheable for the signed URL\'s lifetime');
+        $this->assertNull($resp->getHeader('Expires'), 'nor given an Expires in the future');
+    }
+
+    /**
      * Issue #8, as a real request meets it: this middleware is registered after framework's, so it
      * runs outside HTTPCacheControlMiddleware and finds the header core already wrote.
      */
