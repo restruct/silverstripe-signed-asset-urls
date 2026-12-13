@@ -116,6 +116,14 @@ class SignedAssetUrlCacheMiddleware implements HTTPMiddleware
             # Without HTTPCacheControlMiddleware in Director's stack nobody else writes the header,
             # so the 1.2.1 default stays: there is no core state to respect.
             if (!$this->coreCacheControlInStack()) {
+                # Issue #12: the core singleton still holds the page's state when core's middleware
+                # is not in the stack. A page that called disableCache() asked for no-store; write
+                # core's own header for that state instead of making it cacheable for $maxAge.
+                $cacheControl = HTTPCacheControlMiddleware::singleton();
+                if ($cacheControl->getState() === HTTPCacheControlMiddleware::STATE_DISABLED) {
+                    $response->addHeader('Cache-Control', $this->cacheHeaderFor($cacheControl));
+                    return;
+                }
                 $response->addHeader('Cache-Control', "private, max-age={$maxAge}");
                 $response->addHeader('Expires', gmdate('D, d M Y H:i:s', $earliestExpiry) . ' GMT');
                 return;
@@ -153,6 +161,20 @@ class SignedAssetUrlCacheMiddleware implements HTTPMiddleware
 
         // Also set Expires header for older caches
         $response->addHeader('Expires', gmdate('D, d M Y H:i:s', $earliestExpiry) . ' GMT');
+    }
+
+    /**
+     * The Cache-Control header core would write for its current state (core's own
+     * generateCacheHeader() is protected): "no-cache, no-store, must-revalidate" for the disabled
+     * state, with any directive a project changed on that state.
+     */
+    protected function cacheHeaderFor(HTTPCacheControlMiddleware $cacheControl): string
+    {
+        $directives = [];
+        foreach ($cacheControl->getDirectives() as $directive => $value) {
+            $directives[] = $value === true ? $directive : $directive . '=' . $value;
+        }
+        return implode(', ', $directives);
     }
 
     /**
