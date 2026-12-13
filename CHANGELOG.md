@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.4.1 (2026-12-13)
+
+### Fixed
+
+- In a project without core's `HTTPCacheControlMiddleware` in Director's middleware stack, a page
+  that called `disableCache()` (or ran in the `dev` environment, whose default is no caching) got
+  the 1.2.1 fallback `Cache-Control: private, max-age=N` and an `Expires` when it rendered a
+  signed URL. The middleware now writes Silverstripe's own header for the disabled state
+  (`no-cache, no-store, must-revalidate`) and no `Expires`
+  ([#12](https://github.com/restruct/silverstripe-signed-asset-urls/issues/12)).
+
+### Tests
+
+- The draft-stage retry in `SignedAssetUrlController::serve()` is pinned to users who bypass
+  signing: with `bypass_permissions: ['ADMIN']`, a `VIEW_DRAFT_CONTENT` member holding a valid
+  signature gets 404 for a draft-only file, with the published-status check on and off. Removing
+  the `canBypassSigning()` guard used to leave the suite green
+  ([#12](https://github.com/restruct/silverstripe-signed-asset-urls/issues/12)).
+
+### Changed
+
+- The docblocks of `MaskedURL()` and `MaskedScaleWidthURL()` describe the generic use instead of
+  one consuming project ([#4](https://github.com/restruct/silverstripe-signed-asset-urls/issues/4)).
+
 ## 1.4.0 (2026-11-09)
 
 ### Added

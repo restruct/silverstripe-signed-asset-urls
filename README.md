@@ -272,7 +272,9 @@ By default, this module automatically adjusts the page's `Cache-Control` headers
 3. Also sets an `Expires` header for older HTTP caches
 4. A page sent as `no-store` (eg `disableCache()`, a form with a security token, the CMS, and every
    page in the `dev` environment, where Silverstripe disables caching) is left alone: it is never
-   stored, so there is nothing to cap
+   stored, so there is nothing to cap. In a project that removed `HTTPCacheControlMiddleware`
+   from Director's middleware stack, such a page gets Silverstripe's own no-store header from
+   this middleware (since 1.4.1); any other page gets `private, max-age=N` and an `Expires`
 
 **Configuration:**
 
@@ -471,6 +473,10 @@ are not in) is handled like any other visitor:
   everyone else, exactly as it would be for an anonymous holder of the same link.
 
 Members with `ADMIN` pass `File::canView()` for every file, so nothing changes for them.
+
+Draft-only files are looked up for bypass users only. If `bypass_permissions` is narrower than
+`Versioned.non_live_permissions` (eg `['ADMIN']`), a member who may view draft content but holds
+no bypass permission is an ordinary signature holder: a draft-only file answers **404** to them.
 
 Before 1.3.0 any bypass user was served any published file, whatever its `canView()`.
 
