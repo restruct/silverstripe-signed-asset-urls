@@ -161,8 +161,9 @@ class SignedUrlDBFileExtension extends Extension
      * Identical to AutoURL except the filename stem in the URL path is
      * replaced with "x{zero-padded-hex-id}" (e.g. "x0000002a") — the
      * content-hash prefix and variant token are kept, so the correct file and
-     * size still resolve, but a (potentially answer-revealing) filename is no
-     * longer exposed. Used for question option-images.
+     * size still resolve, but the filename, which can say more than the page
+     * should (eg a name that describes what the image shows), is no longer
+     * exposed. For any image or file whose name should stay out of the markup.
      *
      * Always produces a signed (controller-served) URL, since masking requires
      * routing through SignedAssetUrlController which decodes the id.

@@ -49,8 +49,9 @@ class SignedUrlFileExtension extends Extension
 
     /**
      * Scale-to-width variant with a filename-masked signed URL — the URL
-     * carries the File id (hex) instead of the (potentially answer-revealing)
-     * filename. For question option-images.
+     * carries the File id (hex) instead of the filename, for a File record
+     * whose name should stay out of the page's markup (see
+     * SignedUrlDBFileExtension::MaskedURL()).
      *
      * Convenience that lives on File because it has the id ($this->ID) that a
      * bare DBFile variant doesn't; it does the ScaleWidth() manipulation here
